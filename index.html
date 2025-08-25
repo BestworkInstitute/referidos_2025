@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaña Referidos 2025</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #f97316 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: 2px solid #1e3a8a;
+            background: white;
+            color: #1e3a8a;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-area {
+            border: 3px dashed #f97316;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #fef3e7;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #ea580c;
+            background: #fed7aa;
+        }
+
+        .upload-area.dragover {
+            border-color: #ea580c;
+            background: #fdba74;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3a8a;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1e3a8a 0%, #f97316 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 138, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: #fef3e7;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .progress-bar {
+            background: #e1e5e9;
+            border-radius: 10px;
+            height: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #1e3a8a 0%, #f97316 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: auto;
+        }
+
+        .send-btn {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .send-btn:hover {
+            background: #ea580c;
+        }
+
+        .send-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+            }
+            
+            .mode-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Campaña Referidos 2025</h1>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('excel')">📊 Subir Excel</button>
+            <button class="mode-btn" onclick="switchMode('manual')">✍️ Envío Manual</button>
+        </div>
+
+        <!-- Sección Excel -->
+        <div id="excel-section" class="section active">
+            <div class="upload-area" id="upload-area">
+                <input type="file" id="file-input" accept=".xlsx,.xlsm,.xls" style="display: none;">
+                <div>
+                    <h3>📁 Arrastra tu archivo Excel aquí</h3>
+                    <p>o haz clic para seleccionar</p>
+                    <p><small>Formatos soportados: .xlsx, .xlsm, .xls</small></p>
+                </div>
+            </div>
+            
+            <div id="file-info" class="status info" style="display: none;">
+                <span id="file-name"></span>
+            </div>
+
+            <div id="data-table" style="display: none;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Seleccionar</th>
+                                <th>Nombre Completo</th>
+                                <th>Correo Electrónico</th>
+                                <th>Celular</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-tbody">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="checkbox-container">
+                    <input type="checkbox" id="select-all">
+                    <label for="select-all">Seleccionar todos</label>
+                </div>
+                
+                <button class="btn" onclick="sendSelectedData()">🚀 Enviar Seleccionados</button>
+                
+                <div id="bulk-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div id="progress-text">Enviando...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Manual -->
+        <div id="manual-section" class="section">
+            <form id="manual-form">
+                <div class="form-group">
+                    <label for="manual-nombre">Nombre Completo:</label>
+                    <input type="text" id="manual-nombre" placeholder="Juan Pérez" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="manual-telefono">Teléfono/Celular:</label>
+                    <input type="text" id="manual-telefono" placeholder="56987654321" required>
+                </div>
+                
+                <button type="submit" class="btn">🚀 Enviar al Flow</button>
+            </form>
+        </div>
+
+        <div id="status-messages"></div>
+    </div>
+
+    <script>
+        let excelData = [];
+        
+        // Configuración del flow
+        const FLOW_URL = 'https://flows.messagebird.com/flows/ff37a952-541e-4570-9762-1a000a4fc41e/invoke';
+
+        function switchMode(mode) {
+            // Actualizar botones
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Mostrar sección correspondiente
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            document.getElementById(mode + '-section').classList.add('active');
+            
+            // Limpiar mensajes de estado
+            document.getElementById('status-messages').innerHTML = '';
+        }
+
+        // Configurar eventos de drag & drop
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.name.match(/\.(xlsx|xlsm|xls)$/i)) {
+                showStatus('Por favor selecciona un archivo Excel válido (.xlsx, .xlsm, .xls)', 'error');
+                return;
+            }
+
+            const fileInfo = document.getElementById('file-info');
+            const fileName = document.getElementById('file-name');
+            
+            fileName.textContent = `Archivo: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            fileInfo.style.display = 'block';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Leer la primera hoja
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                    
+                    if (jsonData.length < 2) {
+                        showStatus('El archivo no contiene datos válidos', 'error');
+                        return;
+                    }
+
+                    // Procesar datos - buscar por nombres exactos
+                    const headers = jsonData[0];
+                    const nombreIndex = headers.findIndex(h => h && h.toString().trim().toUpperCase() === 'NOMBRE COMPLETO');
+                    const correoIndex = headers.findIndex(h => h && h.toString().trim().toUpperCase() === 'CORREO ELECTRONICO');
+                    const celularIndex = headers.findIndex(h => h && h.toString().trim().toUpperCase() === 'CELULAR');
+
+                    console.log('Headers encontrados:', headers);
+                    console.log('Índices:', { nombreIndex, correoIndex, celularIndex });
+
+                    if (nombreIndex === -1 || celularIndex === -1) {
+                        showStatus('El archivo debe contener las columnas: "NOMBRE COMPLETO" y "CELULAR" (nombres exactos)', 'error');
+                        console.log('Columnas disponibles:', headers);
+                        return;
+                    }
+
+                    excelData = jsonData.slice(1).map((row, index) => ({
+                        index: index,
+                        nombre: row[nombreIndex] || '',
+                        correo: correoIndex !== -1 ? (row[correoIndex] || '') : '',
+                        telefono: row[celularIndex] || '',
+                        selected: false,
+                        sent: false,
+                        status: 'pending'
+                    })).filter(row => row.nombre && row.telefono);
+
+                    if (excelData.length === 0) {
+                        showStatus('No se encontraron registros válidos con todos los campos requeridos', 'error');
+                        return;
+                    }
+
+                    displayData();
+                    showStatus(`Se cargaron ${excelData.length} registros correctamente`, 'success');
+                    
+                } catch (error) {
+                    console.error('Error al procesar archivo:', error);
+                    showStatus('Error al procesar el archivo Excel', 'error');
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function displayData() {
+            const tbody = document.getElementById('data-tbody');
+            const dataTable = document.getElementById('data-table');
+            
+            tbody.innerHTML = '';
+            
+            excelData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="checkbox" onchange="toggleSelection(${index})" ${row.selected ? 'checked' : ''}></td>
+                    <td>${row.nombre}</td>
+                    <td>${row.correo}</td>
+                    <td>${row.telefono}</td>
+                    <td>
+                        <button class="send-btn" onclick="sendSingleData(${index})" ${row.sent ? 'disabled' : ''}>
+                            ${row.sent ? '✅ Enviado' : '📤 Enviar'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            dataTable.style.display = 'block';
+        }
+
+        function toggleSelection(index) {
+            excelData[index].selected = !excelData[index].selected;
+        }
+
+        document.getElementById('select-all').addEventListener('change', function() {
+            const selectAll = this.checked;
+            excelData.forEach((row, index) => {
+                if (!row.sent) {
+                    row.selected = selectAll;
+                }
+            });
+            displayData();
+        });
+
+        async function sendToFlow(data) {
+            const payload = {
+                NOMBRE: data.nombre,
+                TELEFONO: data.telefono
+            };
+
+            try {
+                const response = await fetch(FLOW_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    return { success: true, message: 'Enviado correctamente' };
+                } else {
+                    const errorText = await response.text();
+                    return { success: false, message: `Error ${response.status}: ${errorText}` };
+                }
+            } catch (error) {
+                return { success: false, message: `Error de conexión: ${error.message}` };
+            }
+        }
+
+        async function sendSingleData(index) {
+            const row = excelData[index];
+            if (row.sent) return;
+
+            const result = await sendToFlow(row);
+            
+            if (result.success) {
+                row.sent = true;
+                row.status = 'sent';
+                showStatus(`✅ Enviado correctamente: ${row.nombre}`, 'success');
+            } else {
+                row.status = 'error';
+                showStatus(`❌ Error al enviar ${row.nombre}: ${result.message}`, 'error');
+            }
+            
+            displayData();
+        }
+
+        async function sendSelectedData() {
+            const selectedRows = excelData.filter(row => row.selected && !row.sent);
+            
+            if (selectedRows.length === 0) {
+                showStatus('No hay registros seleccionados para enviar', 'error');
+                return;
+            }
+
+            const progressContainer = document.getElementById('bulk-progress');
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            
+            progressContainer.style.display = 'block';
+            
+            let successful = 0;
+            let failed = 0;
+
+            for (let i = 0; i < selectedRows.length; i++) {
+                const row = selectedRows[i];
+                const progress = ((i + 1) / selectedRows.length) * 100;
+                
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `Enviando ${i + 1} de ${selectedRows.length}: ${row.nombre}`;
+                
+                const result = await sendToFlow(row);
+                
+                if (result.success) {
+                    row.sent = true;
+                    row.status = 'sent';
+                    row.selected = false;
+                    successful++;
+                } else {
+                    row.status = 'error';
+                    failed++;
+                }
+                
+                // Pausa breve para evitar saturar la API
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            progressContainer.style.display = 'none';
+            displayData();
+            
+            showStatus(`✅ Proceso completado: ${successful} enviados correctamente, ${failed} fallaron`, 
+                      failed === 0 ? 'success' : 'info');
+        }
+
+        // Formulario manual
+        document.getElementById('manual-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                nombre: document.getElementById('manual-nombre').value.trim(),
+                telefono: document.getElementById('manual-telefono').value.trim()
+            };
+            
+            if (!formData.nombre || !formData.telefono) {
+                showStatus('Por favor completa todos los campos', 'error');
+                return;
+            }
+            
+            const submitBtn = e.target.querySelector('.btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '🔄 Enviando...';
+            
+            const result = await sendToFlow(formData);
+            
+            if (result.success) {
+                showStatus('✅ Datos enviados correctamente al flow', 'success');
+                document.getElementById('manual-form').reset();
+            } else {
+                showStatus(`❌ Error al enviar: ${result.message}`, 'error');
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🚀 Enviar al Flow';
+        });
+
+        function showStatus(message, type) {
+            const statusContainer = document.getElementById('status-messages');
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            
+            statusContainer.appendChild(statusDiv);
+            
+            // Auto-eliminar después de 5 segundos
+            setTimeout(() => {
+                if (statusDiv.parentNode) {
+                    statusDiv.parentNode.removeChild(statusDiv);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
